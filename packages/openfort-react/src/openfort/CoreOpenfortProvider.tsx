@@ -283,6 +283,11 @@ const CoreOpenfortProviderInner: React.FC<CoreOpenfortProviderProps> = ({
 
   const sessionGenerationRef = useRef(0)
   const userFetchSeqRef = useRef(0)
+  const latestUserFetchRef = useRef<{
+    generation: number
+    seq: number
+    promise: Promise<User | null>
+  } | null>(null)
   const fetchSeqRef = useRef(0)
   const accountsFetchInFlightRef = useRef<{
     key: string
@@ -293,6 +298,7 @@ const CoreOpenfortProviderInner: React.FC<CoreOpenfortProviderProps> = ({
 
   const invalidateSessionWork = useCallback(() => {
     sessionGenerationRef.current += 1
+    latestUserFetchRef.current = null
     invalidatePersistentOperations(openfort)
     setAccountsPending(false)
     setSilentRefetchInProgress(false)
@@ -390,38 +396,49 @@ const CoreOpenfortProviderInner: React.FC<CoreOpenfortProviderProps> = ({
       logger.log('Updating user', { hasUser: !!user, logoutOnError })
 
       if (user) {
+        latestUserFetchRef.current = null
         return publishAuthenticatedUser(user)
       }
 
       const generation = sessionGenerationRef.current
       const seq = ++userFetchSeqRef.current
-      try {
-        const user = await fetchUser(openfort)
-        if (generation !== sessionGenerationRef.current || seq !== userFetchSeqRef.current) return null
-        logger.log('Getting user')
-        // A user with no linked accounts omits the field; the store holds a list
-        // that callers iterate unguarded, so it stays an array either way.
-        return publishAuthenticatedUser(user)
-      } catch (err: unknown) {
-        if (generation !== sessionGenerationRef.current || seq !== userFetchSeqRef.current) return null
-        logger.log('Error getting user', err)
-        if (!logoutOnError) return null
+      const fetchPromise = (async (): Promise<User | null> => {
+        try {
+          const fetchedUser = await fetchUser(openfort)
+          if (generation !== sessionGenerationRef.current) return null
+          if (seq !== userFetchSeqRef.current) {
+            const latest = latestUserFetchRef.current
+            return latest && latest.generation === generation && latest.seq > seq ? latest.promise : null
+          }
+          logger.log('Getting user')
+          return publishAuthenticatedUser(fetchedUser)
+        } catch (err: unknown) {
+          if (generation !== sessionGenerationRef.current) return null
+          if (seq !== userFetchSeqRef.current) {
+            const latest = latestUserFetchRef.current
+            return latest && latest.generation === generation && latest.seq > seq ? latest.promise : null
+          }
+          logger.log('Error getting user', err)
+          if (!logoutOnError) return null
 
-        const status =
-          err && typeof err === 'object' && 'response' in err
-            ? (err as { response?: { status?: number } }).response?.status
-            : undefined
-        // Read logout from the store rather than capturing it: the store holds the live
-        // implementation, injected by the layout effect at the bottom of this provider.
-        if (status === 404) {
-          logger.log('User not found, logging out')
-          store.getState().logout()
-        } else if (status === 401) {
-          logger.log('User not authenticated, logging out')
-          store.getState().logout()
+          const status =
+            err && typeof err === 'object' && 'response' in err
+              ? (err as { response?: { status?: number } }).response?.status
+              : undefined
+          // Read logout from the store rather than capturing it: the store holds the live
+          // implementation, injected by the layout effect at the bottom of this provider.
+          if (status === 404) {
+            logger.log('User not found, logging out')
+            store.getState().logout()
+          } else if (status === 401) {
+            logger.log('User not authenticated, logging out')
+            store.getState().logout()
+          }
+          return null
         }
-        return null
-      }
+      })()
+      latestUserFetchRef.current = { generation, seq, promise: fetchPromise }
+      return fetchPromise
     },
     [openfort, publishAuthenticatedUser, store]
   )

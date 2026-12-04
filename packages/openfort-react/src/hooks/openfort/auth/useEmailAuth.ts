@@ -16,6 +16,7 @@ import { useLatest } from '../../useLatest.js'
 import { NO_HOOK_OPTIONS, onError, onSuccess } from '../hookConsistency.js'
 import type { EthereumUserWallet, SolanaUserWallet } from '../walletTypes.js'
 import { buildCallbackUrl } from './requestEmailVerification.js'
+import { resolvePostAuthUser } from './resolvePostAuthUser.js'
 import { type BaseFlowState, mapStatus } from './status.js'
 import { type CreateWalletPostAuthOptions, useConnectToWalletPostAuth } from './useConnectToWalletPostAuth.js'
 
@@ -190,9 +191,8 @@ export const useEmailAuth = (hookOptions: UseEmailHookOptions = NO_HOOK_OPTIONS)
             options,
           })
         } else {
-          const user = result.user
-          await updateUser(user)
-          if (settleStale()) return authTransitionSupersededResult()
+          const { user, stale } = await resolvePostAuthUser(updateUser, result.user, settleStale)
+          if (stale) return authTransitionSupersededResult()
 
           const { wallet } = await tryUseWallet({
             logoutOnError: options.logoutOnError ?? hookOptionsRef.current.logoutOnError,
@@ -399,9 +399,8 @@ export const useEmailAuth = (hookOptions: UseEmailHookOptions = NO_HOOK_OPTIONS)
 
         // API returns token when auth succeeds immediately; otherwise requires email verification
         if ('token' in result && result.token != null) {
-          const user = result.user
-          await updateUser(user)
-          if (settleStale()) return authTransitionSupersededResult()
+          const { user, stale } = await resolvePostAuthUser(updateUser, result.user, settleStale)
+          if (stale) return authTransitionSupersededResult()
 
           const { wallet } = await tryUseWallet({
             logoutOnError: options.logoutOnError ?? hookOptionsRef.current.logoutOnError,

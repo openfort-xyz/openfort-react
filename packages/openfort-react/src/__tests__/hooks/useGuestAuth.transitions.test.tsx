@@ -77,7 +77,7 @@ describe('useGuestAuth auth transitions', () => {
       .mockResolvedValueOnce({ user: { id: 'second-user', linkedAccounts: [] } })
     const startAuthTransition = <T,>(mutation: () => Promise<T>) =>
       reserveAuthTransition(client as unknown as Openfort, mutation)
-    const updateUser = vi.fn(async (user) => user ?? null)
+    const updateUser = vi.fn(async (user) => user ?? { id: 'second-user', linkedAccounts: [] })
     const firstSuccess = vi.fn()
     const secondSuccess = vi.fn()
     const wrapper = createStoreWrapper({
@@ -108,6 +108,6 @@ describe('useGuestAuth auth transitions', () => {
       expect.objectContaining({ user: { id: 'second-user', linkedAccounts: [] } })
     )
     expect(updateUser).toHaveBeenCalledOnce()
-    expect(updateUser).toHaveBeenCalledWith({ id: 'second-user', linkedAccounts: [] })
+    expect(updateUser).toHaveBeenCalledWith()
   })
 })

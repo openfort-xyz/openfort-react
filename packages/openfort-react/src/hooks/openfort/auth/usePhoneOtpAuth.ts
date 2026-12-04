@@ -12,6 +12,7 @@ import type { OpenfortHookOptions } from '../../../types.js'
 import { useLatest } from '../../useLatest.js'
 import { NO_HOOK_OPTIONS, onError, onSuccess } from '../hookConsistency.js'
 import type { EthereumUserWallet, SolanaUserWallet } from '../walletTypes.js'
+import { resolvePostAuthUser } from './resolvePostAuthUser.js'
 import { type BaseFlowState, mapStatus } from './status.js'
 import { type CreateWalletPostAuthOptions, useConnectToWalletPostAuth } from './useConnectToWalletPostAuth.js'
 
@@ -86,9 +87,8 @@ export const usePhoneOtpAuth = (hookOptions: UsePhoneHookOptions = NO_HOOK_OPTIO
         const result = await transition.result
         if (settleStale()) return authTransitionSupersededResult()
 
-        const user = result.user
-        await updateUser(user)
-        if (settleStale()) return authTransitionSupersededResult()
+        const { user, stale } = await resolvePostAuthUser(updateUser, result.user, settleStale)
+        if (stale) return authTransitionSupersededResult()
 
         const { wallet } = await tryUseWallet({
           logoutOnError: options.logoutOnError ?? hookOptionsRef.current.logoutOnError,
@@ -213,10 +213,10 @@ export const usePhoneOtpAuth = (hookOptions: UsePhoneHookOptions = NO_HOOK_OPTIO
         }
         const result = await transition.result
         if (settleStale()) return authTransitionSupersededResult()
-        const user = result.user
 
-        await updateUser()
+        const fetchedUser = await updateUser()
         if (settleStale()) return authTransitionSupersededResult()
+        const user = fetchedUser ?? result.user
 
         setStatus({
           status: 'success',
