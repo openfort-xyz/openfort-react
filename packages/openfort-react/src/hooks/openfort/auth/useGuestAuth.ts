@@ -12,6 +12,7 @@ import { logger } from '../../../utils/logger.js'
 import { useLatest } from '../../useLatest.js'
 import { NO_HOOK_OPTIONS, onError, onSuccess } from '../hookConsistency.js'
 import type { EthereumUserWallet, SolanaUserWallet } from '../walletTypes.js'
+import { resolvePostAuthUser } from './resolvePostAuthUser.js'
 import { type BaseFlowState, mapStatus } from './status.js'
 import { type CreateWalletPostAuthOptions, useConnectToWalletPostAuth } from './useConnectToWalletPostAuth.js'
 
@@ -94,11 +95,11 @@ export const useGuestAuth = (hookOptions: GuestHookOptions = NO_HOOK_OPTIONS) =>
           () => setStatus({ status: 'idle' })
         )
         settleStale = transition.settleStale
-        const user = await transition.result
+        const loginUser = await transition.result
         if (settleStale()) return authTransitionSupersededResult()
 
-        await updateUser(user)
-        if (settleStale()) return authTransitionSupersededResult()
+        const { user, stale } = await resolvePostAuthUser(updateUser, loginUser, settleStale)
+        if (stale) return authTransitionSupersededResult()
 
         logger.log('Guest signup: calling tryUseWallet()')
         const { wallet } = await tryUseWallet({

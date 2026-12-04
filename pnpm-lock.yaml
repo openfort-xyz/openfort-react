@@ -942,8 +942,8 @@ importers:
   packages/openfort-react:
     dependencies:
       '@openfort/openfort-js':
-        specifier: ^2.6.3
-        version: 2.6.3(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)
+        specifier: ^2.8.0
+        version: 2.8.0(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)
       '@solana-program/compute-budget':
         specifier: ^0.12.0 || ^0.13.0
         version: 0.13.0(@solana/kit@6.10.0(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6))
@@ -2293,8 +2293,8 @@ packages:
       better-auth: ^1.6.5
       zod: ^3.24.2 || ^4
 
-  '@openfort/openfort-js@2.6.3':
-    resolution: {integrity: sha512-SicFkWHWxRxyFxaKg5jFSrRLTpe1bJFGFRIAlrcqrahz/ppj77fwV7c4WwEimBwjBOPbte3iZQebd+22wdH4sA==}
+  '@openfort/openfort-js@2.8.0':
+    resolution: {integrity: sha512-FdoL3JZjPPKG9OG+ClCTaDispuujWOujnnf0AdSZ9q2mUeWGT7n2fwkfcQdlPwjZ8RCKu/CONt/C2kbCSz0LQQ==}
     peerDependencies:
       typescript: ^5.9.3
     peerDependenciesMeta:
@@ -2336,8 +2336,8 @@ packages:
   '@openfort/shield-js@0.1.38':
     resolution: {integrity: sha512-vdQDHv8fY1s46rZ5Qd5RqdPZxOdeuya3QsFp5r5lLpyidqHOEktK3E1Novi/2UpK2oV9r3C+R68Ck3GZIhZXAQ==}
 
-  '@openfort/shield-js@0.2.1':
-    resolution: {integrity: sha512-4Mo850330TNu2tkXXTNq2Zn7rYDt68KbcRs335Tf/fQl+9sTgzxntNo0bPgU0aaf7k5juSpxvv8G/PCsoNaSAw==}
+  '@openfort/shield-js@0.2.2':
+    resolution: {integrity: sha512-1hycFfKBJgUjt0APHnCH8BhLQ80o26eVvrOkyP6atbcDLSLckdDkMuANhqPwmjjqBRiqVjavzpzxaFkoo5NLRA==}
 
   '@opentelemetry/api-logs@0.208.0':
     resolution: {integrity: sha512-CjruKY9V6NMssL/T1kAFgzosF1v9o6oeN+aX5JB/C/xPNtmgIJqcXHG7fA82Ou1zCpWGl4lROQUKwUNE1pMCyg==}
@@ -5062,6 +5062,7 @@ packages:
 
   axios-retry@4.5.0:
     resolution: {integrity: sha512-aR99oXhpEDGo0UuAlYcn2iGRds30k366Zfa05XWScR9QaQD4JYiP3/1Qt1u7YlefUOK+cn0CcwoL1oefavQUlQ==}
+    deprecated: axios-retry is no longer maintained. See https://github.com/softonic/axios-retry for alternatives.
     peerDependencies:
       axios: '>=1.20.0'
 
@@ -9615,7 +9616,7 @@ snapshots:
       better-auth: 1.7.17(@opentelemetry/api@1.9.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vitest@4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.1)(happy-dom@21.0.4(bufferutil@4.1.0)(utf-8-validate@6.0.6))(jsdom@29.1.1(@noble/hashes@2.4.0))(vite@8.3.4(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.0)))
       zod: 4.6.7
 
-  '@openfort/openfort-js@2.6.3(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)':
+  '@openfort/openfort-js@2.8.0(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)':
     dependencies:
       '@ethersproject/abi': 5.8.0
       '@ethersproject/bytes': 5.8.0
@@ -9623,7 +9624,7 @@ snapshots:
       '@ethersproject/keccak256': 5.8.0
       '@ethersproject/providers': 5.8.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       '@ethersproject/transactions': 5.8.0
-      '@openfort/shield-js': 0.2.1
+      '@openfort/shield-js': 0.2.2
       '@sentry/browser': 9.47.1
       '@sentry/core': 9.47.1
       axios: 1.20.0
@@ -9693,7 +9694,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@openfort/shield-js@0.2.1':
+  '@openfort/shield-js@0.2.2':
     dependencies:
       axios: 1.20.0
       axios-retry: 4.5.0(axios@1.20.0)
