@@ -30,6 +30,7 @@ overrides:
   follow-redirects@<1.16.2: 1.16.2
   '@hono/node-server': '>=2.0.10'
   cross-spawn: '>=6.0.6'
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.1 <8'
   got: '>=11.8.5'
   esbuild: '>=0.28.1'
   browserslist@<4.28.7: '>=4.28.7'
@@ -60,7 +61,7 @@ overrides:
   defu: '>=6.1.5'
   uuid@<14.0.0: '>=14.0.0'
   postcss@<8.5.23: '>=8.5.23'
-  ws: '>=8.21.0'
+  ws: '>=8.23.0'
   vitest@<4.1.12: '>=4.1.12 <5'
   '@vitest/mocker@<4.1.12': '>=4.1.12 <5'
   fflate@<0.4.9: '>=0.4.9'
@@ -73,14 +74,14 @@ overrides:
   # read-yaml-file 1.1 calls the js-yaml 3 safeLoad API, which 4.x removed, so
   # this path stays on the 3.x line. 3.15.2 carries the merge-key backport.
   'read-yaml-file@1.1.0>js-yaml': 3.15.2
-  dompurify@<3.4.16: '>=3.4.16'
+  dompurify@<3.5.0: '>=3.5.0'
   '@opentelemetry/core@<2.8.0': '>=2.8.0'
   '@babel/core@<7.29.6': '>=7.29.6 <8'
   body-parser@<1.20.9: 1.20.9
   nanoid@<3.3.18: '>=3.3.18 <4'
   seroval@<1.6.11: 1.6.12
   valibot@<1.4.2: '>=1.4.2'
-  websocket-driver@<0.7.5: '>=0.7.5'
+  websocket-driver@<0.8.2: '>=0.8.2'
   proxy-addr@<2.0.8: '>=2.0.8 <3'
   source-map-js@<1.2.2: '>=1.2.2 <2'
   deepmerge-ts@<8.0.0: '>=8.0.0'
@@ -91,6 +92,8 @@ overrides:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "@openfort/*"
+  - "cross-spawn@7.1.1"
+  - "websocket-driver@0.8.2"
 
 # Fail the install if a dependency's npm trust level drops below what it had on
 # an earlier release — for example a package that published with provenance and
@@ -161,11 +164,12 @@ auditConfig:
     # `@changesets/cli > read-yaml-file > js-yaml 3 > argparse`, which formats
     # only CLI help text at release time.
     - GHSA-hp3w-g68c-fv3c
-    # minimatch <11.0.1 — globparts amplification. Reached via `typedoc`, which
-    # matches this repo's own entry-point globs at docs build time. typedoc
-    # 0.28.20 (latest) depends on minimatch ^10.2.5 and calls `matchOne` and
-    # `set`, which minimatch 11 removed, so it cannot be overridden.
+    # minimatch <11.0.8 — globparts amplification and escape() mismatch. Reached
+    # via `typedoc`, which matches this repo's own entry-point globs at docs build
+    # time. typedoc 0.28.20 (latest) depends on minimatch ^10.2.5 and calls
+    # `matchOne` and `set`, which minimatch 11 removed, so it cannot be overridden.
     - GHSA-g3hv-75wg-m249
+    - GHSA-c859-jr93-m5j4
     # zod <4.6.6 — memory exhaustion on oversized constrained collections. No
     # patched 3.x release exists. zod 4 copies resolve to a patched version;
     # zod 3 is pinned by wallet dependencies (`@reown/appkit-wallet` pins
