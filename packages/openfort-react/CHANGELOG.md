@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0
+
+### Minor Changes
+
+- [#366](https://github.com/openfort-xyz/openfort-react/pull/366) [`a168e09`](https://github.com/openfort-xyz/openfort-react/commit/a168e09c99edd7203c5b0fdcaae71cd60ed1e697) Thanks [@jamalavedra](https://github.com/jamalavedra)! - Added `user.metadata` to the user that `useUser` returns: the custom data your backend sets on the user with your secret key. Requires `@openfort/openfort-js` 2.8.0, which adds `metadata` to `User`. Email and password sign-in/sign-up, email OTP, phone OTP (sign-in and link), and guest sign-up now hydrate the user from `client.user.get()` after authentication (falling back to the auth-response user if `/me` transiently fails), and concurrent in-session `updateUser()` refreshes resolve to the latest user rather than returning `null`.
+
+### Patch Changes
+
+- [#361](https://github.com/openfort-xyz/openfort-react/pull/361) [`d960547`](https://github.com/openfort-xyz/openfort-react/commit/d9605475ea86f231cf48f129eaa3d3d2b4ffc04d) Thanks [@jamalavedra](https://github.com/jamalavedra)! - Fixed the package build against viem 2.57 and later. The internal `useSwitchChainFiltered` hook now declares its return type, so declaration emit no longer needs to name types that viem keeps private. Runtime behaviour is unchanged.
+
 ## 2.1.5
 
 ### Patch Changes
