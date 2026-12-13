@@ -32,7 +32,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <WagmiProvider config={config}>
         <OpenfortWagmiBridge>
           <OpenfortProvider
-            debugMode
             publishableKey={import.meta.env.VITE_OPENFORT_PUBLISHABLE_KEY!}
             walletConfig={walletConfig}
           >
