@@ -42,7 +42,6 @@ export function OpenfortProviders({ children }: { children: React.ReactNode }) {
       <WagmiProvider config={wagmiConfig}>
         <OpenfortWagmiBridge>
           <OpenfortProvider
-            debugMode
             publishableKey={import.meta.env.VITE_OPENFORT_PUBLISHABLE_KEY!}
             walletConfig={walletConfig}
             thirdPartyAuth={thirdPartyAuth}
