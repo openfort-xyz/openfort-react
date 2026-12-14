@@ -25,11 +25,10 @@ jobs:
       hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
 
     steps:
-      # changesets/action pushes the version branch and the release tags, so
-      # this checkout must keep its credentials.
-      - name: Checkout repository # zizmor: ignore[artipacked]
+      - name: Checkout repository
         uses: actions/checkout@v6.0.3
         with:
+          persist-credentials: false
           # Fetch full git history so Changesets can resolve the commits behind
           # each changeset and generate changelog entries correctly.
           fetch-depth: 0
@@ -53,6 +52,7 @@ jobs:
         id: changesets
         uses: changesets/action@v1.7.0
         with:
+          commitMode: github-api
           publish: pnpm changeset:publish
           version: pnpm changeset:version
           commit: "chore: version package" # Default is `Version Packages`
