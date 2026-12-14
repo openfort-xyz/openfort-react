@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3
+
+### Patch Changes
+
+- [#368](https://github.com/openfort-xyz/openfort-react/pull/368) [`636f96c`](https://github.com/openfort-xyz/openfort-react/commit/636f96c56acfe7ecab080da37da9e0834fd92118) Thanks [@jamalavedra](https://github.com/jamalavedra)! - Templates no longer enable `debugMode` on `OpenfortProvider`. Turn it on locally when you need SDK debug logs.
+
 ## 2.0.2
 
 ### Patch Changes
