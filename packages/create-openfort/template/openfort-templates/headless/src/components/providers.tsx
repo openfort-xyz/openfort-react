@@ -31,10 +31,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <WagmiProvider config={config}>
         <OpenfortWagmiBridge>
-          <OpenfortProvider
-            publishableKey={import.meta.env.VITE_OPENFORT_PUBLISHABLE_KEY!}
-            walletConfig={walletConfig}
-          >
+          <OpenfortProvider publishableKey={import.meta.env.VITE_OPENFORT_PUBLISHABLE_KEY!} walletConfig={walletConfig}>
             {children}
           </OpenfortProvider>
         </OpenfortWagmiBridge>

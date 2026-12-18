@@ -3,10 +3,8 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
-  readFileSync,
   renameSync,
   rmSync,
-  writeFileSync,
 } from "node:fs";
 import path from "node:path";
 import * as p from "@clack/prompts";
@@ -15,6 +13,7 @@ import ora from "ora";
 
 import { PKG_ROOT } from "~/consts.js";
 import { logger } from "~/utils/logger.js";
+import { updateJsonFile } from "~/utils/updateJsonFile.js";
 
 interface ScaffoldOptions {
   projectName: string;
@@ -118,20 +117,14 @@ export const scaffoldProject = async ({
   }
 
   const pkgPath = path.join(targetDir, "package.json");
-  if (existsSync(pkgPath)) {
-    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as Record<
-      string,
-      unknown
-    >;
+  updateJsonFile<Record<string, unknown>>(pkgPath, (pkg) => {
     const deps = pkg.dependencies as Record<string, string> | undefined;
-    if (deps?.["@openfort/react"]) {
-      const ref = deps["@openfort/react"];
-      if (ref.startsWith("workspace:")) {
-        deps["@openfort/react"] = "latest";
-        writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
-      }
+    if (deps?.["@openfort/react"]?.startsWith("workspace:")) {
+      deps["@openfort/react"] = "latest";
+      return true;
     }
-  }
+    return false;
+  });
 
   const scaffoldedName =
     projectName === "." ? "App" : chalk.cyan.bold(projectName);
