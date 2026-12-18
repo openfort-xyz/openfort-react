@@ -3,6 +3,8 @@ name: Preview
 on:
   pull_request:
 
+permissions: {} # each job declares only the permissions it needs
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

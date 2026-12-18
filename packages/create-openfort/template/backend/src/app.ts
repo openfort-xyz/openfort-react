@@ -53,7 +53,7 @@ async function requireOpenfortUser(req: Request, res: Response): Promise<boolean
 }
 
 async function createEncryptionSession(req: Request, res: Response) {
-  const uaHead = String(req.headers['user-agent']?.split(' ')[0] || 'unknown').replace(/[\[\]]/g, ''); // Remove brackets to prevent log injection
+  const uaHead = String(req.headers['user-agent']?.split(' ')[0] || 'unknown').replace(/[\r\n\[\]]/g, ''); // Remove newlines and brackets to prevent log injection
   console.log('[%s] Creating encryption session...', uaHead);
 
   if (!(await requireOpenfortUser(req, res))) return;

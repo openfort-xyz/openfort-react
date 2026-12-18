@@ -54,6 +54,18 @@ function describeCallbackError(code: string): string {
   return CALLBACK_ERROR_MESSAGES.get(code) ?? `Authentication callback failed (${code}).`
 }
 
+type EmailCallbackIntent =
+  | { kind: 'verify-token'; email: string; state: string }
+  | { kind: 'unconfirmed-redirect'; email: string }
+
+function resolveEmailCallbackIntent(email: string | null, state: string | null): EmailCallbackIntent | null {
+  if (!email) return null
+  if (state) {
+    return { kind: 'verify-token', email, state }
+  }
+  return { kind: 'unconfirmed-redirect', email }
+}
+
 /**
  * Hook for handling authentication callbacks from OAuth providers and email verification
  *
@@ -208,7 +220,15 @@ export const useAuthCallback = ({
         // The backend verifies the email server-side via /auth/verify-email?token=...
         // and then redirects here. If a `state` token is present we verify client-side
         // as well; otherwise the email is already verified and we just signal success.
-        if (state && callbackEmail) {
+        const intent = resolveEmailCallbackIntent(callbackEmail, state)
+        if (!intent) {
+          const err = new AuthenticationError('No email found in URL.')
+          logger.error('No email found in URL')
+          reportCallbackError(err)
+          return
+        }
+
+        if (intent.kind === 'verify-token') {
           // State present — verify client-side as well
           const options: OpenfortHookOptions<Omit<CallbackResult, 'type'>> = {
             onSuccess: (data) => {
@@ -217,28 +237,23 @@ export const useAuthCallback = ({
             onError: callbacks.onError,
           }
 
-          await runVerifyEmail({ email: callbackEmail, state, ...options })
-          setEmail(callbackEmail)
-        } else if (callbackEmail) {
+          await runVerifyEmail({ email: intent.email, state: intent.state, ...options })
+          setEmail(intent.email)
+        } else {
           // No state token to exchange, so the only signal is that the endpoint
           // redirected without an `error`. That is reproducible by anyone who
           // can open the URL, so it is reported as unconfirmed.
-          setEmail(callbackEmail)
+          setEmail(intent.email)
           setAlreadyVerified(true)
           notifyHookCallback(
             callbacks.onSuccess,
             {
-              email: callbackEmail,
+              email: intent.email,
               type: 'verifyEmail',
               confirmed: false,
             },
             'onSuccess'
           )
-        } else {
-          const err = new AuthenticationError('No email found in URL.')
-          logger.error('No email found in URL')
-          reportCallbackError(err)
-          return
         }
       } else {
         if (!userId || !token) {

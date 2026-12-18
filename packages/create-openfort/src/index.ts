@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { PackageJson } from "type-fest";
 import { runCli } from "~/cli/index.js";
@@ -13,6 +12,7 @@ import {
 } from "~/utils/nodeVersion.js";
 import { parseNameAndPath } from "~/utils/parseNameAndPath.js";
 import { renderTitle } from "~/utils/renderTitle.js";
+import { updateJsonFile } from "~/utils/updateJsonFile.js";
 import { getVersion } from "./utils/getVersion.js";
 import {
   getNpmVersion,
@@ -80,18 +80,14 @@ const main = async () => {
     ? path.join(projectDir, "frontend", "package.json")
     : path.join(projectDir, "package.json");
 
-  if (existsSync(pkgJsonPath)) {
-    const pkgJson = JSON.parse(
-      readFileSync(pkgJsonPath, "utf8"),
-    ) as OpenfortPackageJSON;
+  updateJsonFile<OpenfortPackageJSON>(pkgJsonPath, (pkgJson) => {
     pkgJson.name = scopedAppName;
     pkgJson.openfortMetadata = {
       initVersion: getVersion(),
       template,
     };
-
-    writeFileSync(pkgJsonPath, `${JSON.stringify(pkgJson, null, 2)}\n`);
-  }
+    return true;
+  });
 
   if (!noGit) {
     await initializeGit(projectDir);

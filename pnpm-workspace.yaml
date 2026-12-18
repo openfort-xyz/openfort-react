@@ -26,7 +26,7 @@ overrides:
   '@tanstack/query-core': ^5.99.2
   use-sync-external-store: ^1.6.0
   typescript: ^5.9.3
-  protobufjs: '>=8.6.6'
+  protobufjs: '>=8.8.0'
   follow-redirects@<1.16.2: 1.16.2
   '@hono/node-server': '>=2.0.10'
   cross-spawn: '>=6.0.6'
@@ -69,7 +69,7 @@ overrides:
   '@grpc/grpc-js@<1.14.5': '>=1.14.5 <2'
   form-data@>=4.0.0 <4.0.6: '>=4.0.6'
   vite@<6.4.3: '>=6.4.3'
-  vite@>=8.0.0 <8.1.6: '>=8.1.6 <9'
+  vite@>=8.0.0 <8.3.7: '>=8.3.7 <9'
   js-yaml@>=4.0.0 <4.3.2: '>=4.3.2 <5'
   # read-yaml-file 1.1 calls the js-yaml 3 safeLoad API, which 4.x removed, so
   # this path stays on the 3.x line. 3.15.2 carries the merge-key backport.
@@ -81,10 +81,12 @@ overrides:
   nanoid@<3.3.18: '>=3.3.18 <4'
   seroval@<1.6.11: 1.6.12
   valibot@<1.4.2: '>=1.4.2'
-  websocket-driver@<0.8.2: '>=0.8.2'
+  websocket-driver@<0.8.3: '>=0.8.3'
   proxy-addr@<2.0.8: '>=2.0.8 <3'
   source-map-js@<1.2.2: '>=1.2.2 <2'
   deepmerge-ts@<8.0.0: '>=8.0.0'
+  'semver@>=6.0.0 <6.3.2': '>=6.3.2 <7'
+  'semver@>=7.0.0 <7.8.6': '>=7.8.6 <8'
 
 # Seven days. A compromised publish is usually caught and unpublished within
 # hours to days, so waiting a week means the registry has almost always sorted
@@ -93,7 +95,6 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "@openfort/*"
   - "cross-spawn@7.1.1"
-  - "websocket-driver@0.8.2"
 
 # Fail the install if a dependency's npm trust level drops below what it had on
 # an earlier release — for example a package that published with provenance and
